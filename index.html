@@ -885,7 +885,8 @@ applyOrig();show(start);
   const env={};for(const k in ENV){const m=/^glosas-envio:([^:]+):(.+)$/.exec(k);if(!m)continue;(env[m[1]]=env[m[1]]||{g:{}}).g[m[2]]=ENV[k]}
   const out=Object.assign({},env,{_mant:MS,_t:0});const js=JSON.stringify(out);if(js===ultimo)return;
   ocupado=true;try{if(!ref){const A=FB.A,F=FB.F;const app=A.getApps().find(a=>a.name==="app-dono")||A.initializeApp(CFG,"app-dono");ref=F.doc(F.getFirestore(app),"pantheon","glosas-envio")}
-   out._t=Date.now();await FB.F.setDoc(ref,out);ultimo=js}catch(e){console.warn("cópia para o app do dono falhou:",e&&(e.code||e.message))}finally{ocupado=false}}
+   out._t=Date.now();await FB.F.setDoc(ref,out);ultimo=js;aviso("✓ App do dono atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),"#2E7D4F")}catch(e){console.warn("cópia para o app do dono falhou:",e&&(e.code||e.message));aviso("⚠ Não foi possível atualizar o app do dono ("+(e&&(e.code||e.message)||"erro")+")","#B3261E")}finally{ocupado=false}}
+ function aviso(t,c){let el=document.getElementById("appdono");const st=document.getElementById("envst");if(!el){el=document.createElement("div");el.id="appdono";el.style.cssText="font-size:12px;margin-top:6px;opacity:.9";if(st&&st.parentNode)st.parentNode.insertBefore(el,st.nextSibling);else{el.style.cssText+=";position:fixed;left:12px;bottom:10px;z-index:99;background:#fff;padding:4px 8px;border-radius:8px";document.body.appendChild(el)}}el.textContent=t;el.style.color=c}
  setInterval(espelhar,4000);
 })();
 </script>
