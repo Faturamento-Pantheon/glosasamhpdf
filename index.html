@@ -872,6 +872,22 @@ $("nav").addEventListener("click",e=>{const a=e.target.closest("a[data-k]");if(!
 let start=location.hash.slice(1);if(!DATA[start]){try{start=localStorage.getItem("glosas-per")}catch(e){}}
 applyOrig();show(start);
 
+
+/* ---- Cópia das marcações para o app do dono (Pantheon na Mão) ----
+   O app não tem login: ele lê esta cópia (só status por guia/glosa, sem nomes nem observações)
+   no documento pantheon/glosas-envio do Firebase do estoque. Atualiza sozinha quando algo muda aqui. */
+(function(){
+ const CFG={apiKey:"AIzaSyBbfRbzKgQ7fVwnxmRIS0j7gBNM7n1AMt4",authDomain:"estoque-pantheon.firebaseapp.com",projectId:"estoque-pantheon",storageBucket:"estoque-pantheon.firebasestorage.app",messagingSenderId:"255724222579",appId:"1:255724222579:web:4c1d530701a8bd21879206"};
+ let ultimo="",ocupado=false,ref=null,desde=0;
+ async function espelhar(){
+  if(ocupado||!ENVDB||ENVRO||typeof FB==="undefined"||!FB||!FB.user)return;
+  if(!desde){desde=Date.now();return}if(Date.now()-desde<8000)return;// espera a nuvem carregar
+  const env={};for(const k in ENV){const m=/^glosas-envio:([^:]+):(.+)$/.exec(k);if(!m)continue;(env[m[1]]=env[m[1]]||{g:{}}).g[m[2]]=ENV[k]}
+  const out=Object.assign({},env,{_mant:MS,_t:0});const js=JSON.stringify(out);if(js===ultimo)return;
+  ocupado=true;try{if(!ref){const A=FB.A,F=FB.F;const app=A.getApps().find(a=>a.name==="app-dono")||A.initializeApp(CFG,"app-dono");ref=F.doc(F.getFirestore(app),"pantheon","glosas-envio")}
+   out._t=Date.now();await FB.F.setDoc(ref,out);ultimo=js}catch(e){console.warn("cópia para o app do dono falhou:",e&&(e.code||e.message))}finally{ocupado=false}}
+ setInterval(espelhar,4000);
+})();
 </script>
 </body>
 </html>
